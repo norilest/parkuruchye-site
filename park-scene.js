@@ -81,8 +81,19 @@
       const [x,y]=zone.position, p=(a,b,c=0)=>this.point(x+a,y+b,c), poly=(pts,fill,extra='')=>this.polygon(pts.map(a=>[x+a[0],y+a[1],a[2]||0]),`fill="${fill}" ${extra}`);
       let out=this.polygon(this.circle(x,y,47),`fill="${this.evening?'#716c55':'#d6cdb9'}" stroke="${this.evening?'#8b8064':'#e8e1ce'}" stroke-width="3"`);
       if(zone.id==='belarus') {
-        const a=this.project(x-27,y,2),b=this.project(x+27,y,2),c=this.project(x,y,64);
-        out+=`<path d="M${a} Q${c[0]-18*this.zoom},${c[1]-14*this.zoom} ${b}" fill="none" stroke="#8c7050" stroke-width="${13*this.zoom}"/><path d="M${a} Q${c[0]-18*this.zoom},${c[1]-14*this.zoom} ${b}" fill="none" stroke="#c2a073" stroke-width="${6*this.zoom}" stroke-dasharray="3 4"/>`;
+        const screen = [[-29,3],[29,3],[29,34],[-29,34]];
+        const diamond = [[-3,29],[3,29],[3,24],[8,24],[8,21],[13,21],[13,15],
+          [8,15],[8,12],[3,12],[3,7],[-3,7],[-3,12],[-8,12],[-8,15],[-13,15],
+          [-13,21],[-8,21],[-8,24],[-3,24]];
+        const screenPath = points => 'M' + points.map(([a,h]) => p(a,-21,h)).join(' L') + ' Z';
+        out+=`<path d="${screenPath(screen)} ${screenPath(diamond)}" fill="#795340" fill-rule="evenodd"/>`;
+        out+=poly([[-29,-21,3],[-29,-3,3],[-29,-3,34],[-29,-21,34]],'#8f664d');
+        out+=this.polygon(this.circle(x,y,9,10),'fill="#b68e64" stroke="#8c7050" stroke-width="1.5"');
+        for (const [a,b] of [[-29,-21],[29,-21],[-29,21],[29,21]]) {
+          out+=`<path d="M${p(a,b)} L${p(a,b,37)}" fill="none" stroke="#a27c55" stroke-width="${4*this.zoom}"/>`;
+        }
+        out+=poly([[-34,25,34],[34,25,34],[34,25,38],[-34,25,38]],'#977453');
+        out+=poly([[-34,-26,38],[34,-26,38],[34,25,38],[-34,25,38]],'#c5a781');
       } else if(zone.id==='china') {
         out+=poly([[-37,0,0],[37,0,0],[37,0,46],[-37,0,46]],'#ddd9c5');
         const c=this.project(x,y,21);out+=`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${17*this.zoom}" ry="${21*this.zoom*(this.plan?.4:1)}" fill="${this.evening?'#58674b':'#95a77a'}" stroke="#cbc5ae" stroke-width="2"/>`;
