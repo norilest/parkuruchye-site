@@ -9,7 +9,7 @@ window.PARK_DATA = {
       title: 'Сердце дружбы',
       object: 'Беседка «Плетение»',
       color: '#b16a4d',
-      image: 'assets/belarus.webp',
+      image: 'assets/belarus.webp?v=20261212',
       position: [10, 5],
       material: 'Дерево · орнаментальная перфорация',
       tag: 'Композиционное ядро',
