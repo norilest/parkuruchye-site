@@ -4,14 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f2">
-  <meta name="description" content="Нить дружбы — интерактивный путеводитель по проекту парка Уручье-6. Шесть культур, одна прогулка.">
-  <title>Нить дружбы — парк Уручье-6</title>
+  <meta name="description" content="Орнамент дружбы: карта 20 мест парка Уручье по экспликации генплана. Входы и шесть тематических разделов.">
+  <title>Орнамент дружбы — парк Уручье</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="model-view.css?v=20261214-model">
-  <script src="data.js?v=20261214-model" defer></script>
-  <script src="park-model.js?v=20261214-model" defer></script>
-  <script src="app.js?v=20261214-model" defer></script>
+  <link rel="stylesheet" href="guide.css?v=20261214-points">
+  <script src="data.js?v=20261214-points" defer></script>
+  <script src="icons.js?v=20261214-points" defer></script>
+  <script src="passport.js?v=20261214-points" defer></script>
+  <script src="park-model.js?v=20261214-points" defer></script>
+  <script src="app.js?v=20261214-points" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -22,9 +25,9 @@
     </a>
     <nav class="navigation" aria-label="Основная навигация">
       <button class="nav-link active" data-page="explore" aria-current="page">Исследовать парк</button>
-      <button class="nav-link" data-page="spaces">Пространства</button>
+      <button class="nav-link" data-page="spaces">Экспликация</button>
       <button class="nav-link" data-page="routes">Маршруты</button>
-      <button class="nav-link" data-page="nature">Природа</button>
+      <button class="nav-link" data-page="nature">Ландшафт</button>
       <button class="nav-link" data-page="about">О проекте</button>
       <button class="nav-link mobile-visitor" data-page="visitor">Посетителю</button>
     </nav>
@@ -45,15 +48,16 @@
           <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Найти место в парке" aria-label="Поиск по объектам парка"><kbd>/</kbd></label>
           <div class="filter-row" id="filter-row" aria-label="Тип объектов">
             <button class="filter active" data-filter="all" aria-pressed="true">Все места</button>
-            <button class="filter" data-filter="architecture" aria-pressed="false">Архитектура</button>
+            <button class="filter" data-filter="unvisited" aria-pressed="false">Не посещены</button>
           </div>
+          <label class="section-filter-label" id="section-filter-label"><span>Раздел генплана</span><select id="section-filter" aria-label="Раздел генплана"></select></label>
         </div>
         <div class="list-heading"><span id="list-title">ШЕСТЬ ПРОСТРАНСТВ</span><span id="list-count">06</span></div>
         <div class="object-list" id="object-list"></div>
         <div class="passport-mini">
           <div class="passport-caption"><span data-icon="sparkles"></span><span>Ваш орнамент дружбы</span><span id="passport-count">0 / 6</span></div>
           <div class="passport-fragments" id="passport-fragments" aria-label="Прогресс знакомства с пространствами"></div>
-          <p>Открывайте пространства и собирайте узор.</p>
+          <p id="passport-explanation">Отмечайте все места страны, чтобы зажечь её ромб.</p>
         </div>
       </aside>
 
@@ -62,12 +66,13 @@
           <div class="location-label"><span class="location-dot"></span>Уручье-6 <span class="location-divider">/</span><span>Орнамент дружбы</span></div>
           <div class="view-switch" aria-label="Вид схемы"><button id="view-volume" class="active" aria-pressed="true"><span data-icon="cube"></span>Макет</button><button id="view-plan" aria-pressed="false"><span data-icon="map"></span>План</button></div>
         </div>
-        <div class="map-intro"><span class="eyebrow">МЕСТО ДЛЯ НОВЫХ ОТКРЫТИЙ</span><h2>Следуйте своей<br><em>нити дружбы.</em></h2><p>Нажмите на метку — познакомьтесь с местом.</p></div>
+        <div class="map-intro"><span class="eyebrow">20 МЕСТ ИЗ ЭКСПЛИКАЦИИ</span><h2>Места на <em>карте.</em></h2><p>Выберите номер или цвет раздела.</p></div>
+        <div id="map-legend" class="plan-legend" aria-label="Цвета разделов генплана"></div>
         <div class="scene-stage blender-stage" id="scene-stage"><div id="park-model" role="group" aria-label="3D-модель парка по генплану с шестью тематическими пространствами"></div></div>
         <div class="scene-note"><span data-icon="layers"></span>Модель по генплану · вращайте и приближайте</div>
         <div class="compass" aria-label="Ориентация модели парка"><span>С</span><svg viewBox="0 0 30 40" aria-hidden="true"><path d="m15 2 9 31-9-7-9 7Z"/><path d="m15 2 0 24-9 7Z"/></svg></div>
         <div class="map-tools" aria-label="Управление схемой"><button class="icon-button" id="zoom-in" aria-label="Приблизить" data-icon="plus"></button><button class="icon-button" id="zoom-out" aria-label="Отдалить" data-icon="minus"></button><span></span><button class="icon-button" id="reset-view" aria-label="Вернуть весь парк" data-icon="maximize"></button><button class="icon-button" id="rotate-view" aria-label="Повернуть макет" data-icon="rotate"></button></div>
-        <div class="map-bottom"><span><span class="legend-dot"></span>Тематическое пространство</span><span><i class="legend-line"></i>Нить дружбы</span><button id="help-button" aria-label="Как пользоваться схемой" data-icon="help"></button></div>
+        <div class="map-bottom"><span>Номер и цвет — как на генплане</span><button id="help-button" aria-label="Как пользоваться схемой" data-icon="help"></button></div>
         <div id="tour-bar" class="tour-bar" hidden></div>
       </section>
 
@@ -76,10 +81,10 @@
     <section class="content-view" id="content-view" hidden aria-label="Раздел путеводителя"></section>
   </main>
 
-  <footer class="footer"><span class="project-label"><span data-icon="leaf"></span>Проект реконструкции парка</span><span class="footer-center">Шесть культур, вплетённых в один маршрут</span><button id="tour-button"><span data-icon="play"></span>Знакомство с парком<span class="footer-duration">6 остановок</span></button></footer>
+  <footer class="footer"><span class="project-label"><span data-icon="leaf"></span>Проект реконструкции парка</span><span class="footer-center">20 мест по экспликации генплана</span><button id="tour-button"><span data-icon="play"></span>Орнамент дружбы<span class="footer-duration">18 мест стран</span></button></footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div class="sr-only" id="selection-announcement" aria-live="polite" aria-atomic="true"></div>
-  <dialog id="help-dialog"><button class="dialog-close icon-button" data-close-dialog aria-label="Закрыть" data-icon="close"></button><span class="eyebrow">НЕБОЛЬШАЯ ПОДСКАЗКА</span><h2>Парк — в ваших руках</h2><div class="help-items"><p><span data-icon="pointer"></span><span><b>Выбирайте места</b>Нажмите на метку или название в списке.</span></p><p><span data-icon="rotate"></span><span><b>Меняйте ракурс</b>Перетаскивайте макет мышью или пальцем.</span></p><p><span data-icon="plus"></span><span><b>Рассмотрите ближе</b>Пользуйтесь кнопками масштаба или колесом мыши.</span></p><p><span data-icon="map"></span><span><b>Переключайте вид</b>«План» показывает схему сверху.</span></p></div><p class="muted">Модель повторяет генплан: обе зоны парка, дорожки, вода, мосты и площадки. Выберите место, чтобы рассмотреть его ближе.</p><button class="primary-button" data-close-dialog>Начать исследовать</button></dialog>
+  <dialog id="help-dialog"><button class="dialog-close icon-button" data-close-dialog aria-label="Закрыть" data-icon="close"></button><span class="eyebrow">НЕБОЛЬШАЯ ПОДСКАЗКА</span><h2>Парк — в ваших руках</h2><div class="help-items"><p><span data-icon="pointer"></span><span><b>Выбирайте места</b>Нажмите на метку или название в списке.</span></p><p><span data-icon="rotate"></span><span><b>Меняйте ракурс</b>Перетаскивайте макет мышью или пальцем.</span></p><p><span data-icon="plus"></span><span><b>Рассмотрите ближе</b>Пользуйтесь кнопками масштаба или колесом мыши.</span></p><p><span data-icon="map"></span><span><b>Переключайте вид</b>«План» показывает схему сверху.</span></p></div><p class="muted">Номера и цвета кружков совпадают с PDF генплана. В карточке нажмите «Отметить посещение». Ромб страны загорается, когда отмечены все её места. Прогресс хранится в этом браузере.</p><button class="primary-button" data-close-dialog>Начать исследовать</button></dialog>
   <noscript><p class="noscript">Для работы интерактивного путеводителя включите JavaScript в браузере.</p></noscript>
 </body>
 </html>

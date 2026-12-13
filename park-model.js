@@ -39,7 +39,7 @@
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.showError('Видеоконтекст остановлен. Загрузите модель снова.');});
     canvas.addEventListener('webglcontextrestored',()=>this.schedule());
     this.loaded=true;this.mount.querySelector('.model-status')?.remove();this.mount.dataset.modelState='ready';
-    this.resize();this.reset();this.setEvening(this.evening);this.setSelection(this.selected);this.setRoute(this.route);this.setVisible(this.visible);
+    this.resize();this.reset();this.setEvening(this.evening);this.setSelection(this.selected);this.setRoute(this.route);this.setVisible(this.visible);this.setVisited(this.visited||[]);
     window.dispatchEvent(new CustomEvent('park-model-ready',{detail:{source:window.PARK_DATA.model.src}}));
    }catch(error){console.error('Park model loading failed',error);this.showError('Не удалось открыть 3D-модель. Проверьте соединение и попробуйте ещё раз.');}
   }
@@ -67,12 +67,14 @@
   addMarkers() {
    const T=this.T;this.overlay=document.createElement('div');this.overlay.className='model-markers';this.mount.append(this.overlay);this.markers=new Map();
    this.groundMarks=new T.Group();this.scene.add(this.groundMarks);
-   for(const zone of window.PARK_DATA.zones){
+   this.leaders=document.createElementNS('http://www.w3.org/2000/svg','svg');this.leaders.classList.add('model-leaders');this.overlay.prepend(this.leaders);
+   for(const zone of window.PARK_DATA.points){
     const p=zone.modelPosition,world=new T.Vector3(p[0]-this.center.x,.028,-p[1]-this.center.z);
-    const button=document.createElement('button');button.className='model-pin';button.dataset.zone=zone.id;button.setAttribute('aria-label',`${zone.country}: ${zone.title}`);button.title=`${zone.country} — ${zone.title}`;
-    const face=document.createElement('span');face.textContent=zone.number;button.append(face);button.addEventListener('click',()=>this.onSelect(zone.id));this.overlay.append(button);
+    const button=document.createElement('button');button.className='model-pin'+(zone.sectionId==='russia'?' light-ink':'');button.dataset.zone=zone.id;button.dataset.point=zone.id;button.style.setProperty('--pin-color',zone.color);button.setAttribute('aria-label',`${zone.number}. ${zone.title}`);button.title=`${zone.number} — ${zone.title}`;
+    const face=document.createElement('span');face.textContent=zone.number;button.append(face);button.addEventListener('click',event=>{event.stopPropagation();this.onSelect(zone.id);});this.overlay.append(button);
     const ring=new T.Mesh(new T.RingGeometry(.9,.95,48),new T.MeshBasicMaterial({color:zone.color,transparent:true,opacity:.75,side:T.DoubleSide,depthTest:false}));
-    ring.rotation.x=-Math.PI/2;ring.position.copy(world);ring.visible=false;ring.renderOrder=8;this.groundMarks.add(ring);this.markers.set(zone.id,{button,world,ring,zone});
+    const leader=document.createElementNS('http://www.w3.org/2000/svg','line');this.leaders.append(leader);
+    ring.rotation.x=-Math.PI/2;ring.position.copy(world);ring.visible=false;ring.renderOrder=8;this.groundMarks.add(ring);this.markers.set(zone.id,{button,world,ring,zone,leader});
    }
   }
   resize() {
@@ -92,13 +94,33 @@
   render(){
    if(!this.loaded||!this.mount.clientWidth||!this.mount.clientHeight)return;
    this.camera.updateMatrixWorld();this.renderer.render(this.scene,this.camera);const w=this.mount.clientWidth,h=this.mount.clientHeight;
-   for(const [id,m]of this.markers){const p=m.world.clone();p.y+=this.plan?.1:.65;p.project(this.camera);m.button.hidden=(this.visible&&!this.visible.includes(id))||p.z< -1||p.z>1||Math.abs(p.x)>1.03||Math.abs(p.y)>1.03;m.button.style.left=`${(p.x+1)*w/2}px`;m.button.style.top=`${(1-p.y)*h/2}px`;}
+   this.leaders.setAttribute('viewBox',`0 0 ${w} ${h}`);
+   const placed=[];
+   const markers=[...this.markers].sort(([a],[b])=>a===this.selected?-1:b===this.selected?1:a.localeCompare(b,undefined,{numeric:true}));
+   for(const [id,m]of markers){
+    const p=m.world.clone();p.y+=.14;p.project(this.camera);
+    m.button.hidden=(this.visible&&!this.visible.includes(id))||p.z< -1||p.z>1||Math.abs(p.x)>1.03||Math.abs(p.y)>1.03;
+    m.leader.style.display=m.button.hidden?'none':'';if(m.button.hidden)continue;
+    const ax=(p.x+1)*w/2,ay=(1-p.y)*h/2;let x=ax,y=ay,best=Infinity;
+    // Keep every visible numbered circle clickable at overview scale. Short
+    // leader lines retain the exact PDF anchor while labels avoid overlaps.
+    for(let i=0;i<81;i++){
+     const r=i===0?0:Math.ceil(i/16)*30,t=i*Math.PI/8;
+     const cx=Math.max(21,Math.min(w-21,ax+Math.cos(t)*r)),cy=Math.max(21,Math.min(h-21,ay+Math.sin(t)*r));
+     const toolsOverlap=cx>w-75&&cy>h-205?2000:0;
+     const collision=toolsOverlap+placed.reduce((sum,q)=>sum+Math.max(0,39-Math.hypot(q[0]-cx,q[1]-cy))**2,0),score=collision*100+r;
+     if(score<best){best=score;x=cx;y=cy;}if(collision===0)break;
+    }
+    placed.push([x,y]);m.button.style.left=`${x}px`;m.button.style.top=`${y}px`;
+    m.leader.setAttribute('x1',ax);m.leader.setAttribute('y1',ay);m.leader.setAttribute('x2',x);m.leader.setAttribute('y2',y);m.leader.style.opacity=Math.hypot(x-ax,y-ay)>7?'.65':'0';
+   }
    this.mount.dataset.drawCalls=String(this.renderer.info.render.calls);
   }
   setSelection(id){
    this.selected=id;if(!this.loaded)return;
    for(const [key,m]of this.markers){m.button.classList.toggle('is-selected',key===id);m.button.setAttribute('aria-pressed',String(key===id));m.ring.visible=key===id||this.route.includes(key);}
-   if(id&&this.markers.has(id))this.frameCamera(this.markers.get(id).world.clone().setY(0),10);this.schedule();
+   if(id&&this.markers.has(id))this.frameCamera(this.markers.get(id).world.clone().setY(0),10);
+   else if(id)this.focusSection(id);this.schedule();
   }
   setRoute(ids){
    this.route=ids||[];if(!this.loaded)return;
@@ -108,6 +130,14 @@
    this.schedule();
   }
   setVisible(ids){this.visible=ids;this.schedule();}
+  setVisited(ids){this.visited=ids;if(this.markers)for(const [id,m]of this.markers){m.button.classList.toggle('is-visited',ids.includes(id));m.button.setAttribute('aria-label',`${m.zone.number}. ${m.zone.title}${ids.includes(id)?'. Посещено':''}`);}this.schedule();}
+  focusSection(id){
+   if(!this.loaded)return;const s=window.PARK_DATA.sections.find(s=>s.id===id);if(!s)return;
+   const members=s.pointIds.map(pid=>this.markers.get(pid)?.world).filter(Boolean);if(!members.length)return;
+   const box=new this.T.Box3().setFromPoints(members),target=box.getCenter(new this.T.Vector3()).setY(0),size=box.getSize(new this.T.Vector3());
+   const aspect=this.mount.clientWidth/this.mount.clientHeight,span=Math.max(size.z*.8,size.x/aspect,6),zoom=Math.max(1,Math.min(10,this.halfHeight*2/(span*1.5)));
+   this.frameCamera(target,zoom);
+  }
   setView(plan){this.plan=plan;if(!this.loaded)return;this.controls.enableRotate=!plan;this.resize();this.frameCamera(this.controls.target.clone(),this.zoom);}
   setEvening(evening){
    this.evening=evening;if(!this.loaded)return;this.hemi.intensity=evening?.65:1.3;this.sun.intensity=evening?.7:1.6;this.sun.color.set(evening?'#aabfff':'#fff0d7');this.renderer.toneMappingExposure=evening?1:.95;
