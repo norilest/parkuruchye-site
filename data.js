@@ -1,6 +1,6 @@
 /* Данные не зависят от визуализации: эти id сохраняются при подключении GLB. */
 window.PARK_DATA = {
-  model: { src: null, format: 'glb', mountId: 'scene-stage' },
+  model: { src: 'models/uruchye-park.glb?v=20261214', format: 'glb', mountId: 'park-model', source: 'park_uruchye_round_bridge.blend' },
   zones: [
     {
       id: 'belarus',
@@ -38,3 +38,7 @@ window.PARK_DATA = {
     winter: { title: 'Зима', caption: 'Графика ландшафта', text: 'На первый план выходят силуэты деревьев, камень и архитектура. Зимний образ парка будет дополнен после разработки сезонных решений.', tags: ['Силуэты', 'Камень и дерево', 'Орнамент в свете'] }
   }
 };
+
+// Координаты актуальных объектов из CAD, в системе Blender (масштаб 1:10).
+const cadModelPositions = {"belarus":[23.907748,6.073751],"russia":[-5.694341,10.979986],"china":[32.185217,29.932499],"uzbekistan":[49.070078,8.560696],"kazakhstan":[-2.695594,-9.950739],"armenia":[35.696864,92.56775]};
+window.PARK_DATA.zones.forEach(zone => { zone.modelPosition = cadModelPositions[zone.id]; });

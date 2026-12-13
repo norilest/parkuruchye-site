@@ -1,0 +1,15 @@
+/* Действительная модель занимает весь безопасный участок карты. */
+.blender-stage{inset:205px 16px 75px;overflow:hidden;border-radius:12px;filter:none!important;touch-action:none}
+#park-model{position:relative;width:100%;height:100%;isolation:isolate}
+#park-model canvas{display:block;width:100%;height:100%;outline-offset:-3px;touch-action:none}
+.model-markers{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.model-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:50% 50% 50% 4px;box-shadow:0 2px 6px #20332326;width:34px;height:34px;display:grid;place-items:center;font-size:12px;font-weight:600;cursor:pointer;z-index:1}
+.model-pin[hidden]{display:none}
+.model-pin:hover,.model-pin:focus-visible,.model-pin.is-selected{background:var(--green);color:var(--paper);z-index:4;border-color:var(--green)}
+.model-pin.on-route:after{content:attr(data-stop);position:absolute;right:-7px;top:-5px;width:17px;height:17px;border-radius:50%;background:#a86b40;color:white;font-size:10px;display:grid;place-items:center}
+.model-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-size:14px;color:var(--ink);background:var(--map);z-index:4;padding:24px;text-align:center}
+.model-status progress{width:min(230px,75%);height:5px;accent-color:var(--green)}
+.scene-note{max-width:70%;font-size:11px}
+@media(max-width:1250px){.blender-stage{inset:210px 8px 80px}}
+@media(max-width:850px){.blender-stage{inset:205px 10px 75px}}
+@media(max-width:600px){.map-panel{height:640px}.blender-stage{inset:205px 9px 70px}.model-pin{width:32px;height:32px}.scene-note{font-size:11px;max-width:75%;bottom:52px}}

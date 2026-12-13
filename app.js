@@ -36,7 +36,8 @@
   const readStored = key => { try { const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?[...new Set(a)].filter(id=>zones.some(z=>z.id===id)):[]; } catch { return []; } };
   let saved = readStored('friendship-saved-v1'), visited = readStored('friendship-visited-v1');
   const persist = () => { try { localStorage.setItem('friendship-saved-v1',JSON.stringify(saved));localStorage.setItem('friendship-visited-v1',JSON.stringify(visited)); } catch { storageAvailable=false; } };
-  const scene = new window.ParkScene($('park-svg'), id => selectZone(id));
+  const scene = new window.ParkScene($('park-model'), id => selectZone(id));
+  window.parkScene = scene;
   const zoneById = id => zones.find(z=>z.id===id);
   function toast(message) { clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4200); }
   function setHash() { const target = `#${page}${selected && (page==='explore'||page==='routes')?'/'+selected:''}`;if(location.hash!==target)history.pushState(null,'',target); }
@@ -149,7 +150,7 @@
   $('theme-button').addEventListener('click',()=>{const evening=document.body.classList.toggle('evening');scene.setEvening(evening);$('theme-button').setAttribute('aria-pressed',String(evening));$('theme-button').setAttribute('aria-label',evening?'Включить дневной режим':'Включить вечерний режим');$('theme-button').innerHTML=icon(evening?'moon':'sun');});
   $('view-volume').addEventListener('click',()=>setView(false));$('view-plan').addEventListener('click',()=>setView(true));
   function setView(plan){scene.setView(plan);$('view-volume').classList.toggle('active',!plan);$('view-plan').classList.toggle('active',plan);$('view-volume').setAttribute('aria-pressed',String(!plan));$('view-plan').setAttribute('aria-pressed',String(plan));$('rotate-view').disabled=plan;}
-  $('zoom-in').addEventListener('click',()=>scene.setZoom(scene.zoom+.15));$('zoom-out').addEventListener('click',()=>scene.setZoom(scene.zoom-.15));$('reset-view').addEventListener('click',()=>scene.reset());$('rotate-view').addEventListener('click',()=>scene.rotate());
+  $('zoom-in').addEventListener('click',()=>scene.setZoom(scene.zoom*1.3));$('zoom-out').addEventListener('click',()=>scene.setZoom(scene.zoom/1.3));$('reset-view').addEventListener('click',()=>scene.reset());$('rotate-view').addEventListener('click',()=>scene.rotate());
   $('help-button').addEventListener('click',()=>$('help-dialog').showModal());$('tour-button').addEventListener('click',()=>startTour());
   $('menu-button').addEventListener('click',()=>{const open=document.querySelector('.navigation').classList.toggle('open');$('menu-button').setAttribute('aria-expanded',String(open));});
   $('help-dialog').addEventListener('click',event=>{if(event.target===$('help-dialog')){const rect=event.target.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)event.target.close();}});
