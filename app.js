@@ -58,6 +58,11 @@
   $('map-legend').innerHTML=sections.map(s=>`<button class="legend-chip ${sectionFilter===s.id?'active':''}" data-filter-section="${s.id}" style="--zone-color:${s.color}" aria-pressed="${sectionFilter===s.id}" aria-label="Показать раздел ${s.number}: ${esc(s.label)}"><i></i>${s.number} ${esc(s.label)}</button>`).join('');
  }
  const detailTop=()=>`<div class="detail-top"><span class="project-tag">${icon('map')}Экспликация генплана</span><button class="icon-button" data-close-detail aria-label="Закрыть карточку">${icon('close')}</button></div>`;
+ const storyFor=id=>window.PARK_STORIES?.[id];
+ const chosenVisuals=new Map();
+ const visualFor=(s,index=0)=>s.images?.[index]||{image:s.image,alt:s.alt};
+ function objectVisual(p){const s=storyFor(p.id);if(!s)return '';const index=chosenVisuals.get(p.id)||0,v=visualFor(s,index);return `<figure class="object-visual"><button data-open-visual="${p.id}" data-image-index="${index}" aria-label="Увеличить визуализацию: ${esc(p.title)}"><img src="${v.image}" width="${s.width}" height="${s.height}" alt="${esc(v.alt)}" loading="lazy" decoding="async"><span>${icon('maximize')}Рассмотреть</span></button>${s.images?`<div class="visual-choices" role="group" aria-label="Виды площади">${s.images.map((item,i)=>`<button data-choose-visual="${p.id}" data-image-index="${i}" aria-pressed="${i===index}">${esc(item.label)}</button>`).join('')}</div>`:''}<figcaption>Визуализация проекта · конкурсный альбом, лист ${s.albumPage}</figcaption></figure>`;}
+ function objectStory(p){const s=storyFor(p.id);return s?`<div class="object-story"><h3>${esc(s.heading)}</h3><p>${esc(s.concept)}</p><h3>Материалы и детали</h3><p>${esc(s.materials)}</p></div>`:'';}
  function countryProgress(s){
   if(!s.country)return '';
   const p=progress(s);
@@ -74,14 +79,14 @@
    return;
   }
   const done=visited.includes(p.id),isSaved=saved.includes(p.id);
-  $('detail-panel').innerHTML=detailTop()+`<div class="detail-kicker"><span class="place-number ${s.id==='russia'?'light-ink':''}" style="--zone-color:${s.color}">${p.number}</span><button data-section="${s.id}" class="inline-section">${s.number} · ${esc(s.label)}</button></div><h2>${esc(p.title)}</h2><p class="detail-description">${esc(p.description)}</p><p class="source-sheet">Генплан ${p.sheet} · объект ${p.number}</p><button class="primary-button visit-button-main ${done?'is-visited':''}" data-visit="${p.id}" aria-pressed="${done}">${icon(done?'check':'pin')}${done?'Посещено · снять отметку':'Отметить посещение'}</button>${countryProgress(s)}<div class="detail-actions"><button class="secondary-button" data-save="${p.id}">${icon(isSaved?'check':'bookmark')}${isSaved?'В моей прогулке':'Сохранить место'}</button><button class="secondary-button" data-share="${p.id}" aria-label="Поделиться местом ${p.number}">${icon('share')}</button></div><button class="detail-link" data-section="${s.id}">Все места раздела ${s.number}</button><p class="detail-footnote">Посещения сохраняются в этом браузере${storageAvailable?'.':' только на время сессии.'} Открытие карточки не отмечает посещение.</p>`;
+  $('detail-panel').innerHTML=detailTop()+objectVisual(p)+`<div class="detail-kicker"><span class="place-number ${s.id==='russia'?'light-ink':''}" style="--zone-color:${s.color}">${p.number}</span><button data-section="${s.id}" class="inline-section">${s.number} · ${esc(s.label)}</button></div><h2>${esc(p.title)}</h2><p class="detail-description">${esc(p.description)}</p><p class="source-sheet">Генплан ${p.sheet} · объект ${p.number}</p><button class="primary-button visit-button-main ${done?'is-visited':''}" data-visit="${p.id}" aria-pressed="${done}">${icon(done?'check':'pin')}${done?'Посещено · снять отметку':'Отметить посещение'}</button>`+objectStory(p)+`${countryProgress(s)}<div class="detail-actions"><button class="secondary-button" data-save="${p.id}">${icon(isSaved?'check':'bookmark')}${isSaved?'В моей прогулке':'Сохранить место'}</button><button class="secondary-button" data-share="${p.id}" aria-label="Поделиться местом ${p.number}">${icon('share')}</button></div><button class="detail-link" data-section="${s.id}">Все места раздела ${s.number}</button><p class="detail-footnote">Посещения сохраняются в этом браузере${storageAvailable?'.':' только на время сессии.'} Открытие карточки не отмечает посещение.</p>`;
  }
  function select(id,updateHash=true){
   const p=pointById(id),s=sectionById(id);if(!p&&!s)return;
   if(!['explore','routes'].includes(page))navigate('explore',false);
   if(s){sectionFilter=s.id;$('section-filter').value=s.id;}
   if(p&&sectionFilter!=='all'&&sectionFilter!==p.sectionId){sectionFilter='all';$('section-filter').value='all';}
-  selected=id;scene.setSelection(id);renderList();renderDetail();$('detail-panel').classList.add('is-open');
+  selected=id;scene.setSelection(id);renderList();renderDetail();$('detail-panel').scrollTop=0;$('detail-panel').classList.add('is-open');
   $('selection-announcement').textContent=p?`${p.number}. ${p.title}. ${p.description}`:`Раздел ${s.number}. ${s.label}. ${s.title}.`;
   if(tour){const i=tour.ids.indexOf(id);if(i>=0){tour.index=i;renderTour();}else endTour();}
   if(updateHash)hash();
@@ -142,6 +147,9 @@
   if(b.hasAttribute('data-end-tour'))endTour();
   if(b.hasAttribute('data-show-saved')){navigate('routes');selectRoute('saved');}
   if(b.hasAttribute('data-open-help'))$('help-dialog').showModal();
+  if(b.dataset.chooseVisual){const id=b.dataset.chooseVisual;chosenVisuals.set(id,Number(b.dataset.imageIndex)||0);const figure=b.closest('.object-visual'),s=storyFor(id),v=visualFor(s,chosenVisuals.get(id));figure.querySelector('img').src=v.image;figure.querySelector('img').alt=v.alt;figure.querySelector('[data-open-visual]').dataset.imageIndex=b.dataset.imageIndex;figure.querySelectorAll('[data-choose-visual]').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));}
+  if(b.dataset.openVisual){const s=storyFor(b.dataset.openVisual),p=pointById(b.dataset.openVisual);if(s&&p){const v=visualFor(s,Number(b.dataset.imageIndex)||0),img=$('visual-dialog').querySelector('img');img.src=v.image;img.alt=v.alt;$('visual-title').textContent=`${p.number} · ${p.title}${v.label?' · '+v.label:''}`;$('visual-dialog').showModal();}}
+  if(b.hasAttribute('data-close-visual'))$('visual-dialog').close();
   if(b.hasAttribute('data-close-dialog'))$('help-dialog').close();
  });
  $('search').addEventListener('input',e=>{search=e.target.value.trim().toLocaleLowerCase('ru');renderList();});

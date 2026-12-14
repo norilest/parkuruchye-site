@@ -40,6 +40,7 @@
      });
      if(o.isInstancedMesh){o.computeBoundingBox();o.computeBoundingSphere();}
     });
+    this.night=new window.ParkNight(T,this.scene,this.model,()=>this.schedule(),this.mount);
     this.mergeStatic(mergeGeometries);this.addMarkers();
     this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(this.mount);
     canvas.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();this.setZoom(this.zoom*1.2);}if(e.key==='-'){e.preventDefault();this.setZoom(this.zoom/1.2);}if(e.key==='Home'){e.preventDefault();this.reset();}});
@@ -129,6 +130,8 @@
    if(!this.loaded||!this.mount.clientWidth||!this.mount.clientHeight)return;
    this.camera.updateMatrixWorld();this.renderer.render(this.scene,this.camera);const w=this.mount.clientWidth,h=this.mount.clientHeight;
    this.leaders.setAttribute('viewBox',`0 0 ${w} ${h}`);
+   const layoutKey=[w,h,this.camera.zoom.toFixed(3),...this.camera.quaternion.toArray().map(n=>n.toFixed(3)),this.selected,(this.visible||[]).join(',')].join('|');
+   const relayout=layoutKey!==this.markerLayoutKey;this.markerLayoutKey=layoutKey;
    const placed=[];
    const markers=[...this.markers].sort(([a],[b])=>a===this.selected?-1:b===this.selected?1:a.localeCompare(b,undefined,{numeric:true}));
    for(const [id,m]of markers){
@@ -136,15 +139,20 @@
     m.button.hidden=(this.visible&&!this.visible.includes(id))||p.z< -1||p.z>1||Math.abs(p.x)>1.03||Math.abs(p.y)>1.03;
     m.leader.style.display=m.button.hidden?'none':'';if(m.button.hidden)continue;
     const ax=(p.x+1)*w/2,ay=(1-p.y)*h/2;let x=ax,y=ay,best=Infinity;
-    // Keep every visible numbered circle clickable at overview scale. Short
-    // leader lines retain the exact PDF anchor while labels avoid overlaps.
-    for(let i=0;i<81;i++){
-     const r=i===0?0:Math.ceil(i/16)*30,t=i*Math.PI/8;
-     const cx=Math.max(21,Math.min(w-21,ax+Math.cos(t)*r)),cy=Math.max(21,Math.min(h-21,ay+Math.sin(t)*r));
+    // Keep offsets stable during panning. A camera translation must not shuffle
+    // the labels between competing positions around their actual CAD anchors.
+    const previous=m.labelOffset||[0,0];
+    if(!relayout&&m.labelOffset){x=Math.max(15,Math.min(w-15,ax+previous[0]));y=Math.max(15,Math.min(h-15,ay+previous[1]));}
+    else for(let i=-1;i<81;i++){
+     const r=i<=0?0:Math.ceil(i/16)*18,t=i*Math.PI/8;
+     const dx=i===-1?previous[0]:Math.cos(t)*r,dy=i===-1?previous[1]:Math.sin(t)*r;
+     const cx=Math.max(15,Math.min(w-15,ax+dx)),cy=Math.max(15,Math.min(h-15,ay+dy));
      const toolsOverlap=cx>w-75&&cy>h-205?2000:0;
-     const collision=toolsOverlap+placed.reduce((sum,q)=>sum+Math.max(0,39-Math.hypot(q[0]-cx,q[1]-cy))**2,0),score=collision*100+r;
-     if(score<best){best=score;x=cx;y=cy;}if(collision===0)break;
+     const collision=toolsOverlap+placed.reduce((sum,q)=>sum+Math.max(0,28-Math.hypot(q[0]-cx,q[1]-cy))**2,0);
+     const score=collision*100+Math.hypot(cx-ax,cy-ay)+Math.hypot(cx-ax-previous[0],cy-ay-previous[1])*.25;
+     if(score<best){best=score;x=cx;y=cy;}
     }
+    if(relayout||!m.labelOffset)m.labelOffset=[x-ax,y-ay];
     placed.push([x,y]);m.button.style.left=`${x}px`;m.button.style.top=`${y}px`;
     m.leader.setAttribute('x1',ax);m.leader.setAttribute('y1',ay);m.leader.setAttribute('x2',x);m.leader.setAttribute('y2',y);m.leader.style.opacity=Math.hypot(x-ax,y-ay)>7?'.65':'0';
    }
@@ -176,9 +184,11 @@
   }
   setView(plan){this.plan=plan;if(!this.loaded)return;this.controls.enableRotate=!plan;if(plan)this.setDragMode('pan');this.resize();this.frameCamera(this.controls.target.clone(),this.zoom);}
   setEvening(evening){
-   this.evening=evening;if(!this.loaded)return;this.hemi.intensity=evening?.65:1.3;this.sun.intensity=evening?.7:1.6;this.sun.color.set(evening?'#aabfff':'#fff0d7');this.renderer.toneMappingExposure=evening?1:.95;
+   this.evening=evening;if(!this.loaded)return;this.hemi.intensity=evening?.20:1.3;this.sun.intensity=evening?.18:1.6;this.fill.intensity=evening?.10:.4;this.sun.color.set(evening?'#aabfff':'#fff0d7');this.renderer.toneMappingExposure=evening?1.05:.95;
    const mats=new Set();this.scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m));});
-   mats.forEach(m=>{if(m.emissive&&m.userData.dayEmission!==undefined)m.emissiveIntensity=evening?Math.max(m.userData.dayEmission*3,.7):m.userData.dayEmission;});this.schedule();
+   mats.forEach(m=>{if(m.emissive&&m.userData.dayEmission!==undefined)m.emissiveIntensity=evening?Math.max(m.userData.dayEmission*3,.7):m.userData.dayEmission;});
+   if(this.markers)for(const m of this.markers.values())m.ring.material.opacity=evening?.2:.75;
+   this.night?.setEnabled(evening);this.schedule();
   }
   setZoom(zoom){this.zoom=Math.max(.4,Math.min(80,zoom));if(!this.loaded)return;this.camera.zoom=this.zoom;this.camera.updateProjectionMatrix();this.controls.update();this.schedule();}
   rotate(){if(!this.loaded||this.plan)return;this.setDragMode(this.dragMode==='rotate'?'pan':'rotate');}

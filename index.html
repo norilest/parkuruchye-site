@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f2">
+  <meta name="app-version" content="1.1.0">
   <meta name="description" content="Орнамент дружбы: карта 20 мест парка Уручье по экспликации генплана. Входы и шесть тематических разделов.">
   <title>Орнамент дружбы — парк Уручье</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -11,11 +12,15 @@
   <link rel="stylesheet" href="model-view.css?v=20261214-model">
   <link rel="stylesheet" href="guide.css?v=20261214-controls">
   <link rel="stylesheet" href="map-controls.css?v=20261214-controls">
+  <link rel="stylesheet" href="object-stories.css?v=1.1.0">
+  <link rel="stylesheet" href="marker-style.css?v=1.1.0">
   <script src="data.js?v=20261214-points" defer></script>
   <script src="icons.js?v=20261214-points" defer></script>
   <script src="passport.js?v=20261214-points" defer></script>
-  <script src="park-model.js?v=20261214-controls" defer></script>
-  <script src="app.js?v=20261214-points" defer></script>
+  <script src="park-night.js?v=1.1.0" defer></script>
+  <script src="park-model.js?v=1.1.0" defer></script>
+  <script src="object-stories.js?v=1.1.0" defer></script>
+  <script src="app.js?v=1.1.0" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -86,6 +91,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div class="sr-only" id="selection-announcement" aria-live="polite" aria-atomic="true"></div>
   <dialog id="help-dialog"><button class="dialog-close icon-button" data-close-dialog aria-label="Закрыть" data-icon="close"></button><span class="eyebrow">НЕБОЛЬШАЯ ПОДСКАЗКА</span><h2>Парк — в ваших руках</h2><div class="help-items"><p><span data-icon="pointer"></span><span><b>Выбирайте места</b>Нажмите на метку или название в списке.</span></p><p><span data-icon="rotate"></span><span><b>Перемещайте парк</b>Тяните одним пальцем или левой кнопкой мыши в любую сторону.</span></p><p><span data-icon="plus"></span><span><b>Рассмотрите ближе</b>Разведите два пальца или крутите колесо: масштаб меняется к месту жеста. Двумя пальцами можно также сдвигать модель.</span></p><p><span data-icon="map"></span><span><b>Поворачивайте и смотрите сверху</b>Кнопка поворота включает вращение перетаскиванием. Нажмите её снова для перемещения. Мышью можно вращать и правой кнопкой. «План» показывает вид сверху.</span></p></div><p class="muted">Номера и цвета кружков совпадают с PDF генплана. В карточке нажмите «Отметить посещение». Ромб страны загорается, когда отмечены все её места. Прогресс хранится в этом браузере.</p><button class="primary-button" data-close-dialog>Начать исследовать</button></dialog>
+  <dialog id="visual-dialog" aria-labelledby="visual-title"><button class="icon-button visual-close" data-close-visual aria-label="Закрыть визуализацию" data-icon="close"></button><h2 id="visual-title"></h2><img alt=""><p>Проектная визуализация из конкурсного альбома</p></dialog>
   <noscript><p class="noscript">Для работы интерактивного путеводителя включите JavaScript в браузере.</p></noscript>
 </body>
 </html>

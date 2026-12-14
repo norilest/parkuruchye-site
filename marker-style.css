@@ -1,0 +1,20 @@
+/* Constant small faces; a transparent hit area remains easier to tap. */
+.model-pin,
+.model-pin:hover,
+.model-pin:focus-visible,
+.model-pin.is-selected {
+ width:28px;height:28px;padding:0;border:0;border-radius:50%;
+ background:transparent;box-shadow:none;outline:none;
+ transform:translate(-50%,-50%);
+}
+.model-pin > span {
+ display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+ background:var(--pin-color);color:#111;border:1px solid #14221799;
+ font:600 10px 'Segoe UI',sans-serif;box-shadow:0 1px 2px #0003;
+}
+.model-pin.light-ink > span {color:#fff;}
+.model-pin:hover > span,
+.model-pin:focus-visible > span,
+.model-pin.is-selected > span {box-shadow:0 0 0 2px #fff,0 0 0 3px #283c30;}
+.model-pin.is-visited:before {width:11px;height:11px;line-height:10px;font-size:8px;right:0;bottom:0;z-index:2;}
+.model-pin.on-route:after {width:11px;height:11px;font-size:8px;right:0;top:-1px;z-index:2;}

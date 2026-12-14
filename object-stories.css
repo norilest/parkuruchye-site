@@ -1,0 +1,23 @@
+.object-visual { margin: 20px 0 0; }
+.object-visual > button { display: block; position: relative; width: 100%; padding: 0; overflow: hidden; border-radius: 9px; }
+.object-visual img { width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; filter: none; }
+.object-visual button > span { position: absolute; bottom: 8px; right: 8px; display: flex; align-items: center; gap: 6px; padding: 7px 9px; font-size: 11px; background: #fffef3ed; color: #283c30; border-radius: 6px; }
+.object-visual button .icon { width: 14px; height: 14px; }
+.object-visual figcaption { margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.visual-choices {display:flex;gap:7px;margin-top:10px;}
+.visual-choices button {flex:1;padding:9px 7px;border:1px solid var(--line);border-radius:7px;font-size:12px;line-height:1.4;}
+.visual-choices button[aria-pressed='true'] {background:var(--green);color:var(--paper);border-color:var(--green);}
+.object-story { margin: 24px 0; }
+.object-story h3 { margin: 23px 0 10px; font-size: 16px; line-height: 1.5; font-weight: 500; }
+.object-story p { font-size: 14px; line-height: 1.8; color: var(--muted); }
+#visual-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; padding: 22px; background: var(--surface); color: var(--ink); }
+#visual-dialog h2 { font-size: 20px; padding-right: 40px; margin: 0 0 16px; line-height: 1.4; }
+#visual-dialog img { width: 100%; height: auto; max-height: 75dvh; object-fit: contain; border-radius: 7px; }
+#visual-dialog p { margin-top: 12px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.visual-close { position: absolute; top: 12px; right: 12px; }
+@media (max-width: 600px) {
+  .object-story p { font-size: 15px; }
+  .object-visual figcaption { font-size: 12px; }
+  #visual-dialog { padding: 16px; }
+  #visual-dialog h2 { font-size: 16px; padding-right: 24px; }
+}
