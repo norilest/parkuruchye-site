@@ -691,7 +691,7 @@ class OrbitControls extends Controls {
 
 	_handleMouseDownDolly( event ) {
 
-		this._updateZoomParameters( event.clientX, event.clientX );
+		this._updateZoomParameters( event.clientX, event.clientY );
 		this._dollyStart.set( event.clientX, event.clientY );
 
 	}
@@ -995,7 +995,8 @@ class OrbitControls extends Controls {
 		const centerX = ( event.pageX + position.x ) * 0.5;
 		const centerY = ( event.pageY + position.y ) * 0.5;
 
-		this._updateZoomParameters( centerX, centerY );
+		// Pointer positions above are page-relative; zoom uses the viewport rect.
+		this._updateZoomParameters( centerX - window.scrollX, centerY - window.scrollY );
 
 	}
 

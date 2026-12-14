@@ -1,0 +1,60 @@
+/* Header, legend and model occupy separate rows, even when text wraps. */
+.map-panel {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(240px, 1fr) auto auto;
+  gap: 12px;
+  padding: 20px 20px 0;
+  min-width: 0;
+}
+.map-topbar { position: static; min-width: 0; gap: 10px; }
+.location-label { flex: 1; min-width: 0; white-space: normal; line-height: 1.5; }
+.location-label > span:last-child, .location-divider { display: none; }
+.view-switch { flex-shrink: 0; }
+.compass { position: static; flex-shrink: 0; gap: 2px; width: 18px; }
+.compass > svg { width: 15px; height: 23px; }
+.map-intro { position: static; min-width: 0; }
+.map-intro h2 { font-size: 27px; line-height: 1.15; margin: 0; }
+.map-intro p { display: block; max-width: none; font-size: 12px; line-height: 1.5; margin: 6px 0 0; }
+.plan-legend { position: static; min-width: 0; gap: 6px; }
+.legend-chip { max-width: 100%; font-size: 11px; line-height: 1.4; padding: 5px 8px; text-align: left; }
+.blender-stage { position: relative; inset: auto; margin: 0 -12px; min-width: 0; min-height: 0; }
+.scene-note { position: static; max-width: none; font-size: 11px; line-height: 1.5; }
+.map-bottom { position: static; min-width: 0; padding: 4px 0 14px; gap: 10px; font-size: 11px; line-height: 1.5; }
+.map-bottom > span { min-width: 0; }
+.map-bottom > button { flex-shrink: 0; min-width: 30px; min-height: 30px; align-items: center; justify-content: center; }
+.map-tools { right: 12px; bottom: 105px; z-index: 4; }
+.map-tools .icon-button { min-width: 36px; min-height: 36px; }
+.tour-bar { bottom: 95px; }
+@media (min-width: 601px) and (max-height: 750px) {
+  .map-panel { gap: 8px; padding-top: 16px; }
+  .map-intro h2 { font-size: 24px; }
+}
+@media (max-width: 600px) {
+  .map-panel {
+    height: auto;
+    min-height: clamp(650px, calc(100svh - 75px), 820px);
+    padding: 16px 16px 0;
+    gap: 12px;
+    grid-template-rows: auto auto auto minmax(300px, 1fr) auto auto;
+  }
+  .location-label { font-size: 11px; gap: 6px; }
+  .view-switch button { padding: 9px 8px; min-height: 36px; }
+  .map-intro h2 { font-size: 26px; letter-spacing: -.7px; }
+  .map-intro p { font-size: 12px; }
+  .blender-stage { margin: 0 -9px; }
+  .legend-chip { min-height: 30px; }
+  .scene-note { font-size: 11px; }
+  .map-tools { bottom: 115px; right: 10px; }
+  .detail-panel { max-height: 78dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .detail-panel h2, .page-heading h1, .visitor-card h2 { overflow-wrap: anywhere; }
+  .passport-caption { white-space: normal; line-height: 1.5; }
+  .passport-fragments { justify-content: space-between; gap: 6px; }
+}
+@media (max-width: 360px) {
+  .header { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .brand > span { font-size: 16px; }
+  .brand small { font-size: 7px; letter-spacing: 1px; }
+  .map-topbar { gap: 6px; }
+  .view-switch button { font-size: 10px; gap: 4px; padding: 8px 6px; }
+  .map-intro h2 { font-size: 24px; }
+}
